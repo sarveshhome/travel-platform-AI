@@ -1,5 +1,6 @@
 using Travel.Application.UseCases.SearchFlights;
 using Travel.Application.UseCases.SearchHotels;
+using Travel.Application.UseCases.SearchCars;
 using Travel.Infrastructure;
 using Travel.Application.Interfaces;
 using Travel.Domain.Interfaces;
@@ -11,10 +12,12 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
-    p.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
+    p.WithOrigins("http://localhost:5173")
+    .AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddScoped<SearchFlightsHandler>();
 builder.Services.AddScoped<SearchHotelsHandler>();
+builder.Services.AddScoped<SearchCarsHandler>();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var flightsMode = builder.Configuration["Suppliers:Flights:Mode"] ?? "Mock";

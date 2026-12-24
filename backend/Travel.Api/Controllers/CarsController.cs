@@ -8,8 +8,8 @@ namespace Travel.Api.Controllers;
 [Route("api/cars")]
 public sealed class CarsController : ControllerBase
 {
-    private readonly ICarRentalProvider _carRentalProvider;
-    public CarsController(ICarRentalProvider carRentalProvider) => _carRentalProvider = carRentalProvider;
+    private readonly ICarRentalProvider _provider;
+    public CarsController(ICarRentalProvider provider) => _provider = provider;
 
     [HttpGet("search")]
     public async Task<IActionResult> Search(
@@ -20,7 +20,7 @@ public sealed class CarsController : ControllerBase
         CancellationToken ct = default)
     {
         var req = new CarSearchRequest(pickupLocation, dropoffLocation, pickupDate, dropoffDate);
-        var cars = await _carRentalProvider.SearchAsync(req, ct);
-        return Ok(cars);
+        var result = await _provider.SearchAsync(req, ct);
+        return Ok(result);
     }
 }
