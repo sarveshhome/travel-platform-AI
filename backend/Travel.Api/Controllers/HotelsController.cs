@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Travel.Application.UseCases.SearchHotels;
 using Travel.Domain.Entities;
+using Travel.Domain.Interfaces;
 
 namespace Travel.Api.Controllers;
 
@@ -8,8 +8,8 @@ namespace Travel.Api.Controllers;
 [Route("api/hotels")]
 public sealed class HotelsController : ControllerBase
 {
-    private readonly SearchHotelsHandler _handler;
-    public HotelsController(SearchHotelsHandler handler) => _handler = handler;
+    private readonly IHotelProvider _provider;
+    public HotelsController(IHotelProvider provider) => _provider = provider;
 
     [HttpGet("search")]
     public async Task<IActionResult> Search(
@@ -21,7 +21,7 @@ public sealed class HotelsController : ControllerBase
         CancellationToken ct = default)
     {
         var req = new HotelSearchRequest(city, checkIn, checkOut, guests, rooms);
-        var result = await _handler.HandleAsync(req, ct);
+        var result = await _provider.SearchAsync(req, ct);
         return Ok(result);
     }
 }

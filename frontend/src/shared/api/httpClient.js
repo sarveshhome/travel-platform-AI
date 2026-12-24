@@ -10,6 +10,6 @@ httpClient.interceptors.response.use(
   (res) => res.data,
   (err) => Promise.reject({
     status: err?.response?.status,
-    message: err?.response?.data?.message || err.message
+    message: err?.response?.data?.message || err?.response?.data?.error || err.message
   })
 );

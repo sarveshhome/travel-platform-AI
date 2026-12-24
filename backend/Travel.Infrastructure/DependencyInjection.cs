@@ -9,9 +9,12 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection s, IConfiguration cfg)
     {
-        Register<IFlightProvider>(s, cfg, "Flights", typeof(MockFlightProvider), typeof(OagFlightProvider));
-        Register<IHotelProvider>(s, cfg, "Hotels", typeof(MockHotelProvider), typeof(LiveHotelProvider));
-        Register<ICarRentalProvider>(s, cfg, "Cars", typeof(MockCarRentalProvider), typeof(LiveCarRentalProvider));
+        Register<IFlightProvider>(s, cfg, "Flights",
+            typeof(MockFlightProvider), typeof(OagFlightProvider));
+        Register<IHotelProvider>(s, cfg, "Hotels",
+            typeof(MockHotelProvider), typeof(LiveHotelProvider));
+        Register<ICarRentalProvider>(s, cfg, "Cars",
+            typeof(MockCarRentalProvider), typeof(LiveCarRentalProvider));
         return s;
     }
 
@@ -21,10 +24,13 @@ public static class DependencyInjection
     {
         var mode = cfg[$"Suppliers:{key}:Mode"] ?? "Mock";
         if (mode.Equals("Live", StringComparison.OrdinalIgnoreCase))
-            s.AddHttpClient(typeof(T).Name)
-              .AddTypedClient<T>((http, sp) =>
-                  (T)ActivatorUtilities.CreateInstance(sp, live, http));
+        {
+            s.AddHttpClient(key).AddTypedClient<T>((http, sp) =>
+                (T)ActivatorUtilities.CreateInstance(sp, live, http));
+        }
         else
+        {
             s.AddSingleton(typeof(T), mock);
+        }
     }
 }
