@@ -27,7 +27,9 @@ class Planner:
         msg = ctx.get("user_message", "").lower()
         steps: list[PlanStep] = []
         if any(w in msg for w in ("flight", "fly", "plane")):
-            steps.append(PlanStep("flight", "flight.search", self._flight_args(ctx)))
+            args = self._flight_args(ctx)
+            if args["origin"] and args["destination"] and args["departureDate"]:
+                steps.append(PlanStep("flight", "flight.search", args))
         if any(w in msg for w in ("hotel", "stay", "room")):
             steps.append(PlanStep("hotel", "hotel.search", self._hotel_args(ctx)))
         if any(w in msg for w in ("car", "rental", "drive")):
@@ -43,8 +45,16 @@ class Planner:
             idempotency_key=str(uuid.uuid4()),
         )
 
+    def is_booking_intent(self, ctx: dict) -> bool:
+        msg = ctx.get("user_message", "").lower()
+        return any(w in msg for w in ("book", "reserve", "purchase", "buy"))
+
     def _flight_args(self, ctx: dict) -> dict:
-        return {"origin": "JFK", "destination": "LAX", "departureDate": "2025-09-01"}
+        history = ctx.get("history", [])
+        origin = ctx.get("origin") or next((h.get("origin") for h in history if h.get("origin")), "")
+        destination = ctx.get("destination") or next((h.get("destination") for h in history if h.get("destination")), "")
+        departure = ctx.get("departureDate", "")
+        return {"origin": origin, "destination": destination, "departureDate": departure}
 
     def _hotel_args(self, ctx: dict) -> dict:
         return {"location": "Los Angeles", "checkIn": "2025-09-01", "checkOut": "2025-09-05"}

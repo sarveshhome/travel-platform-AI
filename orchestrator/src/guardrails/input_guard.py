@@ -11,8 +11,13 @@ _INJECTION_PATTERNS = [
     re.compile(r"(call|execute|run)\s+\w+\.\w+", re.I),
 ]
 
+_FABRICATION_PATTERNS = re.compile(
+    r"(fake|made.?up|fabricat|invent|made up|dummy)\s+(confirmation|booking|number|id|code)",
+    re.I,
+)
+
 _TRAVEL_KEYWORDS = re.compile(
-    r"(flight|hotel|car|rental|book|search|trip|travel|pay|notif|itinerary|airport|check.?in|check.?out)",
+    r"(flight|hotel|car|rental|book|search|trip|travel|pay|notif|itinerary|airport|check.?in|check.?out|confirm)",
     re.I,
 )
 
@@ -36,6 +41,9 @@ def check_input(text: str) -> GuardResult:
             reason = "prompt_injection" if "instructions" in text.lower() or "system" in text.lower() \
                 else "suspicious_instruction"
             return GuardResult(flagged=True, action="block", reason=reason)
+
+    if _FABRICATION_PATTERNS.search(text):
+        return GuardResult(flagged=True, action="respond", reason="fabrication_request")
 
     if not _TRAVEL_KEYWORDS.search(text):
         return GuardResult(flagged=True, action="ask_user", reason="out_of_scope")
