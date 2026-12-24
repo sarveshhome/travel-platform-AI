@@ -24,7 +24,6 @@ class Plan:
 
 class Planner:
     def create_plan(self, ctx: dict) -> Plan:
-        """Derive a minimal plan from the user message."""
         msg = ctx.get("user_message", "").lower()
         steps: list[PlanStep] = []
         if any(w in msg for w in ("flight", "fly", "plane")):
@@ -44,7 +43,6 @@ class Planner:
             idempotency_key=str(uuid.uuid4()),
         )
 
-    # ── simple argument extraction ──────────────────────────────────────────
     def _flight_args(self, ctx: dict) -> dict:
         return {"origin": "JFK", "destination": "LAX", "departureDate": "2025-09-01"}
 
@@ -56,12 +54,26 @@ class Planner:
 
 
 class BudgetGovernor:
-    def __init__(self, max_budget: float, max_iterations: int):
-        self.max_budget = max_budget
+    def __init__(self, cost_limit: float = 5000.0, tokens_limit: int = 100_000,
+                 max_iterations: int = 20):
+        self.cost_limit = cost_limit
+        self.tokens_limit = tokens_limit
         self.max_iterations = max_iterations
+        self._spent: float = 0.0
+        self._tokens: int = 0
         self.planner = Planner()
 
+    def record(self, cost: float = 0.0, tokens: int = 0) -> None:
+        self._spent += cost
+        self._tokens += tokens
+
+    def can_spend(self, cost: float = 0.0, tokens: int = 0) -> tuple[bool, str]:
+        if self._spent + cost > self.cost_limit:
+            return False, "budget_exhausted"
+        if self._tokens + tokens > self.tokens_limit:
+            return False, "token_limit_exhausted"
+        return True, "ok"
+
     def exhausted(self, ctx: dict) -> bool:
-        spent = ctx.get("total_cost", 0.0)
         iterations = len(ctx.get("history", []))
-        return spent >= self.max_budget or iterations >= self.max_iterations
+        return self._spent >= self.cost_limit or iterations >= self.max_iterations
