@@ -1,0 +1,19 @@
+# Health
+curl http://localhost:5080/api/orchestrator/health
+
+# Chat
+curl -X POST http://localhost:5080/api/orchestrator/chat \
+  -H "Content-Type: application/json" \
+  -H "X-Correlation-Id: smoke-1" \
+  -d '{
+    "sessionId": "sess-001",
+    "message": "Find flights JFK to LHR on 2025-05-01, 1 adult, economy",
+    "userId": "u-42",
+    "idempotencyKey": "sess-001-turn-1"
+  }'
+
+# Trace
+curl http://localhost:5080/api/orchestrator/traces/sess-001
+
+# Delete session
+curl -X DELETE http://localhost:5080/api/orchestrator/sessions/sess-001
